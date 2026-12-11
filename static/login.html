@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SintesIA - Acesso</title>
+    <meta name="theme-color" content="#F5F2EA">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F6E31' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' rx='6' fill='%23F5F2EA' stroke='none'/%3E%3Cpath d='M12 20V9'/%3E%3Cpath d='M12 15c0-3.5 2.5-6 6.5-6 0 4-2.5 6.5-6.5 6Z'/%3E%3Cpath d='M12 12c0-3-2-5-5.5-5 0 3.5 2 5.5 5.5 5Z'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --linen: #F5F2EA; --paper: #FBFAF6; --mineral: #EDEAE2; --stone: #DFDACD;
+            --ink: #2A2721; --ink-soft: #7A7568; --ink-faint: #A6A093;
+            --green: #2E9A45; --green-deep: #1F6E31; --green-soft: #E1F1DE;
+            --display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+        * { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+        h1, h2, .display { font-family: var(--display); letter-spacing: -0.025em; }
+        body { background: var(--paper); color: var(--ink); margin: 0; }
+        :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+        .auth-page { min-height: 100vh; display: grid; grid-template-columns: 1.08fr .92fr; }
+        .auth-art { position: relative; min-height: 100vh; overflow: hidden; padding: 38px 48px; color: #fff; display: flex; flex-direction: column; background: var(--green-deep); }
+        .auth-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .auth-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(11,22,17,.82), rgba(16,32,26,.25)); }
+        .auth-art > *:not(img) { position: relative; z-index: 2; }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo > span { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--green-soft); color: var(--green-deep); }
+        .logo strong { font: 750 20px var(--display); letter-spacing: -0.02em; }
+        .auth-art .logo > span { background: rgba(255,255,255,.13); color: #fff; }
+        .auth-message { margin: auto 0; max-width: 560px; }
+        .auth-message h2 { font-size: clamp(48px, 5.6vw, 80px); line-height: .98; font-weight: 700; }
+        .auth-message p { max-width: 460px; color: #D3DFD4; font-size: 16px; line-height: 1.7; margin-top: 24px; }
+        .auth-chip { align-self: flex-start; padding: 11px 15px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: rgba(11,22,17,.48); backdrop-filter: blur(14px); font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .auth-chip i { width: 7px; height: 7px; border-radius: 50%; background: #8FD9A0; box-shadow: 0 0 0 4px rgba(143,217,160,.18); }
+        .credito { position: absolute !important; right: 18px; bottom: 14px; color: rgba(255,255,255,.55); font-size: 10px; }
+
+        .auth-side { display: grid; place-items: center; padding: 40px; }
+        .auth-card { width: min(410px, 100%); }
+        .auth-mobile-logo { display: none; }
+        .campo { background: var(--linen) !important; border-color: var(--stone) !important; border-radius: 15px !important; transition: border-color .18s, box-shadow .18s; }
+        .campo:focus { border-color: var(--green) !important; box-shadow: 0 0 0 3px rgba(46,154,69,.12) !important; --tw-ring-shadow: 0 0 #0000 !important; }
+        #btnSubmit { background: var(--green) !important; border-radius: 16px !important; min-height: 50px; box-shadow: 0 10px 22px -12px rgba(46,154,69,.8) !important; transition: background .18s, transform .18s; }
+        #btnSubmit:hover { background: var(--green-deep) !important; transform: translateY(-1px); }
+        #btnToggleMode, #btnEsqueciSenha { color: var(--green-deep) !important; }
+
+        @media (max-width: 767px) {
+            .auth-page { display: block; }
+            .auth-art { display: none; }
+            .auth-side { min-height: 100vh; padding: 28px 20px; }
+            .auth-mobile-logo { display: block; margin-bottom: 48px; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
+    </style>
+</head>
+<body>
+    <main class="auth-page">
+        <div class="auth-art">
+            <img src="https://images.unsplash.com/photo-1604866830513-d54766457f45?auto=format&fit=crop&w=1400&q=80" alt="Folhas verdes de uma Monstera">
+            <div class="logo"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 15c0-3.5 2.5-6 6.5-6 0 4-2.5 6.5-6.5 6Z"/><path d="M12 12c0-3-2-5-5.5-5 0 3.5 2 5.5 5.5 5Z"/></svg></span><strong>SintesIA</strong></div>
+            <div class="auth-message">
+                <h2>Suas plantas<br>falam com você.</h2>
+                <p>Sensores e análise por IA reunidos em um diário simples, calmo e humano.</p>
+            </div>
+            <div class="auth-chip"><i></i>Umidade do solo em tempo real</div>
+            <small class="credito">Foto: Olena Bohovyk / Unsplash</small>
+        </div>
+
+        <div class="auth-side">
+            <div class="auth-card">
+                <div class="auth-mobile-logo logo"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 15c0-3.5 2.5-6 6.5-6 0 4-2.5 6.5-6.5 6Z"/><path d="M12 12c0-3-2-5-5.5-5 0 3.5 2 5.5 5.5 5Z"/></svg></span><strong>SintesIA</strong></div>
+
+                <h1 class="text-[40px] font-bold leading-tight" id="titulo-tela">Bem-vindo</h1>
+                <p class="text-sm mt-2 mb-8 font-medium" style="color: var(--ink-soft);" id="subtitulo-tela">Entre com o seu Username ou E-mail</p>
+
+                <form id="authForm" class="space-y-5">
+                    <!-- Nome de usuário (só para cadastro) -->
+                    <div id="campo-username" class="hidden relative">
+                        <div class="flex justify-between items-center mb-1 ml-1">
+                            <label class="block text-xs font-bold" style="color: var(--ink-soft);">Nome de usuário</label>
+                            <span class="text-[11px] font-medium" style="color: var(--ink-faint);">3 a 30 caracteres</span>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="username" minlength="3" maxlength="30" placeholder="Ex: maria.silva" class="campo w-full px-4 py-3 pr-10 border outline-none">
+                            <div id="icone-username" class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none"></div>
+                        </div>
+                        <p id="msg-username" class="text-[11px] font-bold mt-1 ml-1 hidden"></p>
+                    </div>
+
+                    <!-- Identificador (e-mail ou usuário) -->
+                    <div id="campo-identificador" class="relative">
+                        <label class="block text-xs font-bold mb-1 ml-1" style="color: var(--ink-soft);" id="label-identificador">E-mail ou Nome de usuário</label>
+                        <div class="relative">
+                            <input type="text" id="identificador" maxlength="120" placeholder="seuemail@exemplo.com" required autocomplete="username" class="campo w-full px-4 py-3 pr-10 border outline-none">
+                            <div id="icone-identificador" class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none"></div>
+                        </div>
+                        <p id="msg-identificador" class="text-[11px] font-bold mt-1 ml-1 hidden"></p>
+                    </div>
+
+                    <!-- Senha -->
+                    <div id="campo-senha">
+                        <div class="flex justify-between items-center mb-1 ml-1">
+                            <label class="block text-xs font-bold" style="color: var(--ink-soft);" id="label-senha">Senha</label>
+                            <button type="button" id="btnEsqueciSenha" class="text-xs font-bold transition">Esqueceu a senha?</button>
+                        </div>
+                        <div class="relative">
+                            <input type="password" id="senha" minlength="8" maxlength="64" placeholder="Digite sua senha" required class="campo w-full px-4 py-3 pr-20 border outline-none">
+                            <button type="button" id="btnMostrarSenha" class="absolute inset-y-0 right-0 pr-4 text-xs font-bold" style="color: var(--green-deep);">Mostrar</button>
+                        </div>
+                        
+                        <!-- Checklist visual interativo da senha (aparece no cadastro/redefinição) -->
+                        <div id="dica-senha" class="hidden mt-2.5 p-3 rounded-xl border text-[11px] space-y-1" style="background: var(--linen); border-color: var(--stone); color: var(--ink-soft);">
+                            <p class="font-bold mb-1" style="color: var(--ink);">Sua senha precisa ter:</p>
+                            <p id="req-tam">○ Entre 8 e 64 caracteres</p>
+                            <p id="req-letra">○ Pelo menos uma letra</p>
+                            <p id="req-num">○ Pelo menos um número</p>
+                            <p id="req-esp">○ Um símbolo especial (ex: @, !, #, $)</p>
+                        </div>
+                    </div>
+
+                    <div id="mensagemAviso" class="hidden text-sm text-center font-bold p-3 rounded-xl"></div>
+
+                    <button type="submit" id="btnSubmit" class="w-full flex justify-center items-center py-3.5 px-4 text-sm font-bold text-white active:scale-[0.98]">
+                        Entrar
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center" id="rodape">
+                    <button type="button" id="btnToggleMode" class="text-sm font-bold transition-colors">
+                        Não tem conta? Cadastre-se
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Mostrar/ocultar senha (independente do login.js)
+        document.getElementById('btnMostrarSenha').addEventListener('click', function () {
+            var campo = document.getElementById('senha');
+            var oculta = campo.type === 'password';
+            campo.type = oculta ? 'text' : 'password';
+            this.textContent = oculta ? 'Ocultar' : 'Mostrar';
+        });
+    </script>
+    <script src="/static/login.js"></script>
+</body>
+</html>

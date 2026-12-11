@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SintesIA</title>
+    <meta name="theme-color" content="#10201A">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F6E31' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' rx='6' fill='%23F5F2EA' stroke='none'/%3E%3Cpath d='M12 20V9'/%3E%3Cpath d='M12 15c0-3.5 2.5-6 6.5-6 0 4-2.5 6.5-6.5 6Z'/%3E%3Cpath d='M12 12c0-3-2-5-5.5-5 0 3.5 2 5.5 5.5 5Z'/%3E%3C/svg%3E">
+    <script>
+        (function () {
+            try {
+                var forcar = /[?&]splash(=|&|$)/.test(location.search);
+                if (!forcar && sessionStorage.getItem('splashVista') === '1') {
+                    document.documentElement.classList.add('sem-splash');
+                    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F5F2EA');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=20261210c">
+</head>
+<body class="antialiased pb-28 min-h-screen" style="padding-bottom: calc(7rem + env(safe-area-inset-bottom));">
+
+    <!-- ========================================== -->
+    <!-- ABERTURA ANIMADA                           -->
+    <!-- ========================================== -->
+    <div id="splash" role="status" aria-live="polite" aria-label="Abrindo o Diário da Planta">
+        <div class="sp-ceu">
+            <svg id="sp-svg" viewBox="0 0 360 340" preserveAspectRatio="xMidYMax meet" fill="none" aria-hidden="true" focusable="false">
+                <defs>
+                    <linearGradient id="sp-grad-caule" gradientUnits="userSpaceOnUse" x1="0" y1="340" x2="0" y2="60">
+                        <stop offset="0" stop-color="#3F9457"/><stop offset="1" stop-color="#8FD9A0"/>
+                    </linearGradient>
+                    <radialGradient id="sp-grad-halo">
+                        <stop offset="0" stop-color="#7FD6E8" stop-opacity=".7"/><stop offset="1" stop-color="#7FD6E8" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+
+                <!-- ondas do sensor dentro do solo -->
+                <circle id="sp-onda-a" class="sp-onda" cx="222" cy="396" r="4"/>
+                <circle id="sp-onda-b" class="sp-onda" cx="222" cy="396" r="4"/>
+                <path id="sp-trilha-gota" d="M222 396 C208 380 192 360 180 340" fill="none" stroke="none"/>
+
+                <g id="sp-folhas"></g>
+                <path id="sp-caule" d="M180 340 C176 298 190 262 185 226 C180 188 171 152 176 62"/>
+
+                <g id="sp-sensor" opacity="0">
+                    <rect x="216" y="340" width="12" height="74" rx="3" fill="#3A2B20" stroke="rgba(245,242,234,.30)"/>
+                    <rect x="211" y="316" width="22" height="26" rx="5" fill="#16261E" stroke="rgba(245,242,234,.38)"/>
+                    <circle id="sp-led" cx="222" cy="326" r="2.4"/>
+                </g>
+
+                <g id="sp-pulso" opacity="0">
+                    <circle id="sp-halo" r="13" fill="url(#sp-grad-halo)"/>
+                    <circle r="3.4" fill="#E9FBFF"/>
+                </g>
+            </svg>
+        </div>
+        <div class="sp-solo">
+            <p id="sp-nome">SintesIA</p>
+            <p id="sp-status"><span class="live-dot"></span><span id="sp-status-texto">Conectando ao servidor</span></p>
+        </div>
+        <button type="button" class="sr-only" id="sp-pular">Pular abertura</button>
+    </div>
+
+    <!-- Sidebar (desktop) -->
+    <aside class="fg-side" aria-label="Navegação principal">
+        <button type="button" id="btn-toggle-sidebar" onclick="toggleSidebar()" class="fg-side-toggle" title="Esconder ou mostrar menu lateral" aria-label="Alternar menu lateral">
+            <svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+
+        <div class="fg-side-top">
+            <div class="fg-logo">
+                <span><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 15c0-3.5 2.5-6 6.5-6 0 4-2.5 6.5-6.5 6Z"/><path d="M12 12c0-3-2-5-5.5-5 0 3.5 2 5.5 5.5 5Z"/></svg></span>
+                <div class="fg-logo-txt"><strong>SintesIA</strong><small>Diário da planta</small></div>
+            </div>
+            <div>
+                <p class="fg-side-label">Navegação</p>
+                <nav class="w-full">
+                    <button class="fg-nav-item active" data-nav="dashboard" onclick="abrirTela('dashboard')" title="Minhas plantas">
+                        <svg class="icon" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M10 20v-6h4v6"/></svg>
+                        <span class="fg-nav-texto">Minhas plantas</span>
+                    </button>
+                    <button class="fg-nav-item" data-nav="cadastro" onclick="abrirTela('cadastro')" title="Nova planta">
+                        <svg class="icon" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        <span class="fg-nav-texto">Nova planta</span>
+                    </button>
+                    <button class="fg-nav-item" data-nav="perfil" onclick="abrirTela('perfil')" title="Meu perfil">
+                        <svg class="icon" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+                        <span class="fg-nav-texto">Meu perfil</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <div class="fg-side-bottom">
+            <div class="fg-side-status w-full" title="Status dos sensores">
+                <span><svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".7" fill="currentColor"/></svg></span>
+                <div><strong id="side-titulo">Servidor conectado</strong><small id="side-sub">Carregando sensores...</small></div>
+            </div>
+            <hr class="fg-side-div">
+            <button class="fg-nav-item sair" onclick="fazerLogout()" title="Sair da conta">
+                <svg class="icon" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></svg>
+                <span class="fg-nav-texto">Sair</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Cabeçalho -->
+    <header id="cabecalho" class="glass sticky top-0 z-50 px-5 py-4 flex items-center justify-between rounded-b-[1.75rem]" style="padding-top: calc(1rem + env(safe-area-inset-top));">
+        <button id="btn-voltar" onclick="abrirTela('dashboard')" class="hidden w-10 h-10 rounded-full bg-white/70 border border-[var(--stone-line)] flex items-center justify-center text-[var(--chlorophyll-deep)] active:scale-90 transition">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>
+        </button>
+        
+        <h1 class="text-[1.05rem] font-extrabold text-center tracking-tight flex-1 flex items-center justify-center gap-2" style="color: var(--ink);">
+            <svg class="icon" style="width:1.3em;height:1.3em;" viewBox="0 0 24 24" fill="none" stroke="var(--chlorophyll-deep)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 15c0-3.5 2.5-6 6.5-6 0 4-2.5 6.5-6.5 6Z"/><path d="M12 12c0-3-2-5-5.5-5 0 3.5 2 5.5 5.5 5Z"/><circle cx="12" cy="5.2" r="1.3" fill="var(--chlorophyll-deep)" stroke="none"/></svg>
+            SintesIA
+        </h1>
+        
+        <button onclick="fazerLogout()" class="w-10 h-10 rounded-full bg-white/70 border border-[var(--stone-line)] flex items-center justify-center text-[var(--terracotta-deep)] active:scale-90 transition" title="Sair">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+    </header>
+
+    <!-- Barra superior (desktop) -->
+    <div class="fg-topbar" id="topbar">
+        <nav class="fg-crumbs" aria-label="Você está em">
+            <span>Diário da planta</span>
+            <svg class="icon" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            <span id="crumb-2" class="atual">Minhas plantas</span>
+            <span id="crumb-3-wrap" style="display:none"><svg class="icon" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span id="crumb-3"></span></span>
+        </nav>
+        <div class="fg-topbar-dir">
+            <span id="pill-online" class="fp-chip verde"><i class="live-dot"></i><span>Online</span></span>
+            <button type="button" class="fg-user-btn" onclick="abrirTela('perfil')" title="Meu perfil" aria-label="Meu perfil">
+                <svg class="icon" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <main id="conteudo" class="p-4 sm:p-6 lg:p-8 relative">
+
+        <!-- ========================================== -->
+        <!-- ÁREA DA CÂMERA                             -->
+        <!-- ========================================== -->
+        <div id="area-camera" class="hidden flex flex-col h-[75vh] z-50 fade-in max-w-md mx-auto">
+            <div class="relative flex-1 bg-black rounded-[2.2rem] overflow-hidden shadow-2xl mb-6 border-4 border-white/10">
+                <video id="camera-stream" autoplay playsinline class="absolute inset-0 w-full h-full object-cover"></video>
+                <img id="preview-foto" class="hidden absolute inset-0 w-full h-full object-cover">
+
+                <div id="loading-ia" class="hidden absolute inset-0 bg-black/75 backdrop-blur-md flex flex-col items-center justify-center">
+                    <svg class="sprout-loader mb-4" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#8FD9A0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M12 21V9"/><path pathLength="1" d="M12 15c0-3.5 2.5-6 6.5-6 0 4-2.5 6.5-6.5 6Z"/><path pathLength="1" d="M12 12c0-3-2-5-5.5-5 0 3.5 2 5.5 5.5 5Z"/><circle cx="12" cy="4.6" r="1.4" fill="#8FD9A0" stroke="none"/></svg>
+                    <p class="text-white font-semibold text-base animate-pulse tracking-wide" id="loading-texto">Analisando...</p>
+                </div>
+            </div>
+
+            <div id="botoes-camera" class="flex gap-6 justify-center pb-2 items-center">
+                <button onclick="fecharCamera()" class="w-14 h-14 bg-white/15 text-white rounded-full backdrop-blur-md hover:bg-white/25 transition flex items-center justify-center">
+                    <svg class="icon" style="width:1.3em;height:1.3em;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+                <button onclick="baterFoto()" class="w-20 h-20 bg-transparent border-4 border-white rounded-full active:scale-90 transition flex items-center justify-center">
+                    <div class="w-16 h-16 rounded-full shadow-[0_0_18px_rgba(255,255,255,0.5)]" style="background: var(--chlorophyll);"></div>
+                </button>
+                <div class="w-14 h-14"></div>
+            </div>
+            <canvas id="canvas-foto" class="hidden"></canvas>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TELA 1: DASHBOARD                          -->
+        <!-- ========================================== -->
+        <div id="tela-dashboard" class="tela ativa max-w-[1180px] mx-auto">
+            <header class="fg-header">
+                <div class="titulo"><div><small id="saudacao">Olá</small><h2>Minhas plantas</h2></div></div>
+                <div class="flex items-center gap-2.5">
+                    <span id="status-conexao" class="text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5" style="background: var(--chlorophyll-soft); color: var(--chlorophyll-deep);">
+                        <span class="live-dot"></span> Online
+                    </span>
+                    <button class="fg-avatar" id="avatar-topo" onclick="abrirTela('perfil')" aria-label="Meu perfil">·</button>
+                </div>
+            </header>
+
+            <section id="banner-resumo" class="fg-banner" aria-live="polite">
+                <div class="fg-banner-icone"><svg class="icon" style="width:25px;height:25px" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c.7 4.8 3.2 7.3 8 8-4.8.7-7.3 3.2-8 8-.7-4.8-3.2-7.3-8-8 4.8-.7 7.3-3.2 8-8Z"/></svg></div>
+                <div class="fg-banner-texto"><small>Resumo de hoje</small><h3 id="banner-titulo">Carregando seu jardim...</h3><p id="banner-texto"></p></div>
+                <button id="banner-acao" class="hidden" type="button">Ver ficha <svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m14 7 5 5-5 5"/></svg></button>
+            </section>
+
+            <div class="fg-section-line">
+                <div><h3 style="display:inline">Seu jardim</h3><small id="contador-plantas"></small></div>
+                <button onclick="abrirTela('cadastro')"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Adicionar planta</button>
+            </div>
+
+            <div id="grid-plantas" class="grid grid-cols-2 max-[430px]:grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                <!-- Cards de plantas injetados via JS -->
+            </div>
+
+            <button class="fg-add" onclick="abrirTela('cadastro')">
+                <span><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+                <div><strong>Adicionar uma nova planta</strong><small>Com ou sem sensor IoT</small></div>
+                <svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+
+       <!-- ========================================== -->
+        <!-- TELA 2: CADASTRO                           -->
+        <!-- ========================================== -->
+        <div id="tela-cadastro" class="tela max-w-[1060px] mx-auto">
+            <header class="fg-header mb-4">
+                <div class="titulo">
+                    <button class="fg-icon-btn" onclick="abrirTela('dashboard')" aria-label="Voltar">
+                        <svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <div>
+                        <small>Espaço de cultivo / Cadastro</small>
+                        <h2>Nova planta</h2>
+                        <p class="text-xs mt-0.5" style="color: var(--ink-soft);">Adicione uma planta ao seu jardim em dois passos.</p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Coluna Esquerda: Formulário em 2 passos -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bento rounded-[2.2rem] p-5 space-y-4">
+                        <div class="fg-heading" style="margin-top:0">
+                            <span>1</span>
+                            <div>
+                                <h3>Uma foto para começar</h3>
+                                <p>A IA usa a foto para sugerir a espécie automaticamente.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="prepararCamera('cadastro')" class="py-5 px-4 rounded-[1.5rem] border flex flex-col items-center justify-center gap-1.5 font-bold active:scale-[0.98] transition hover:opacity-90" style="background: var(--chlorophyll-soft); border-color: transparent; color: var(--chlorophyll-deep);">
+                                <svg class="icon" style="width:1.5em;height:1.5em;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a2 2 0 0 0 1.66-.9l.7-1.05A2 2 0 0 1 11.22 3h1.56a2 2 0 0 1 1.66.9l.7 1.05A2 2 0 0 0 16.8 6H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                                <span class="text-sm">Câmera</span>
+                                <span class="text-[11px] font-medium opacity-75">Tirar foto agora</span>
+                            </button>
+
+                            <label class="py-5 px-4 rounded-[1.5rem] border flex flex-col items-center justify-center gap-1.5 font-bold active:scale-[0.98] transition cursor-pointer hover:bg-white" style="background: var(--mineral); border-color: var(--stone-line); color: var(--ink);">
+                                <svg class="icon" style="width:1.5em;height:1.5em; color: var(--chlorophyll-deep);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <span class="text-sm">Anexar foto</span>
+                                <span class="text-[11px] font-medium" style="color: var(--ink-soft);">Escolher da galeria</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="processarUpload(event, 'cadastro')">
+                            </label>
+                        </div>
+                        <div id="status-cadastro" class="text-center text-sm font-semibold"></div>
+                    </div>
+
+                    <div class="bento rounded-[2.2rem] p-5 space-y-4">
+                        <div class="fg-heading" style="margin-top:0">
+                            <span>2</span>
+                            <div>
+                                <h3>Conte sobre ela</h3>
+                                <p>Você poderá editar estas informações depois.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold ml-1 mb-1" style="color: var(--ink-soft);">Apelido</label>
+                                <input type="text" id="input-nome" placeholder="Ex: Samambaia" class="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 transition" style="background: var(--mineral); border-color: var(--stone-line); --tw-ring-color: var(--chlorophyll);">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold ml-1 mb-1" style="color: var(--ink-soft);">Localização</label>
+                                <input type="text" id="input-local" placeholder="Ex: Sala" class="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 transition" style="background: var(--mineral); border-color: var(--stone-line); --tw-ring-color: var(--chlorophyll);">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold ml-1 mb-1" style="color: var(--ink-soft);">Espécie (científica/popular)</label>
+                            <input type="text" id="input-especie" placeholder="Sugestão automática após a foto..." class="w-full p-3 border rounded-2xl font-medium focus:outline-none" style="background: var(--chlorophyll-soft); border-color: transparent; color: var(--chlorophyll-deep);">
+                        </div>
+
+                        <div class="rounded-[1.75rem] p-4 border" style="background: var(--mineral); border-color: var(--stone-line);">
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <div>
+                                    <span class="block text-sm font-bold" style="color: var(--ink);">Conectar sensor IoT</span>
+                                    <span class="block text-[11px]" style="color: var(--ink-soft);">Opcional — mede a umidade do solo em tempo real</span>
+                                </div>
+                                <span class="relative inline-flex items-center">
+                                    <input type="checkbox" id="check-sensor" onchange="toggleMac()" class="peer sr-only">
+                                    <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+                                </span>
+                            </label>
+                            <div id="area-mac" class="hidden mt-4 pt-4 border-t" style="border-color: var(--stone-line);">
+                                <label class="block text-xs font-semibold mb-1" style="color: var(--ink-soft);">MAC address do sensor</label>
+                                <input type="text" id="input-mac" placeholder="00:00:00:00:00:00" class="w-full p-3 border rounded-2xl uppercase text-sm tracking-wide focus:outline-none focus:ring-2" style="background: #FBFAF6; border-color: var(--stone-line); --tw-ring-color: var(--chlorophyll);">
+                            </div>
+                        </div>
+
+                        <button onclick="salvarPlanta()" id="btn-salvar-cad" class="w-full text-white font-bold py-4 rounded-[1.75rem] shadow-lg active:scale-[0.98] transition" style="background: var(--chlorophyll);">
+                            Salvar e abrir ficha da planta →
+                        </button>
+                    </div>
+                </div>
+               <!-- Coluna Direita: Card fixo "Dica de Foto" -->
+<div class="lg:col-span-5 lg:sticky lg:top-6">
+    <div class="bento rounded-[2.2rem] p-4 space-y-4">
+        <div class="relative w-full h-96 sm:h-[27rem] rounded-[1.6rem] overflow-hidden" style="background: linear-gradient(160deg, #98A382 0%, #6E7B58 100%);">
+            <img src="/static/dica-foto.jpg" alt="Exemplo de foto bem enquadrada mostrando a planta inteira e o vaso" class="w-full h-full object-cover object-[center_45%]" loading="lazy" onerror="this.remove()">
+
+            <span class="absolute top-3.5 left-3.5 z-10 glass px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-sm" style="color: var(--chlorophyll-deep);">
+                <svg class="icon" style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                Dica de foto
+            </span>
+        </div>
+
+        <div class="px-2 pb-2 space-y-2.5">
+            <div>
+                <h3 class="text-lg font-extrabold" style="color: var(--ink);">Mostre a planta inteira</h3>
+                <p class="text-xs leading-relaxed mt-1" style="color: var(--ink-soft);">
+                    Enquadre das folhas até a base do vaso para a IA identificar a espécie e avaliar a saúde com precisão.
+                </p>
+            </div>
+
+            <ul class="text-xs space-y-1.5 pt-2 border-t" style="border-color: var(--stone-line); color: var(--ink-soft);">
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: var(--chlorophyll);"></span>Prefira luz natural, evitando contraluz forte.</li>
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: var(--chlorophyll);"></span>Mantenha as folhas nítidas e sem cortes nas pontas.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+                
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TELA 3: PRONTUÁRIO INDIVIDUAL (3 COLUNAS)  -->
+        <!-- ========================================== -->
+        <div id="tela-prontuario" class="tela">
+            <!-- Cabeçalho da página -->
+            <header class="fp-head">
+                <div>
+                    <span class="fp-eyebrow">Acompanhamento da planta</span>
+                    <h2 id="titulo-prontuario" class="fp-titulo">SintesIA</h2>
+                    <div class="fp-meta">
+                        <span id="pront-especie"></span>
+                        <span id="pront-estado" class="fp-chip" style="display:none"></span>
+                    </div>
+                </div>
+                <button type="button" class="fp-btn fp-btn-sec fp-voltar" onclick="abrirTela('dashboard')">
+                    <svg class="icon" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span>Voltar para minhas plantas</span>
+                </button>
+            </header>
+
+            <div class="fp-grid">
+
+                <!-- COLUNA 1: Ficha e nova avaliação -->
+                <div class="fp-col-ficha">
+                    <section class="fp-card fp-ficha">
+                        <div class="fp-ficha-topo">
+                            <h3>Ficha da planta</h3>
+                            <button type="button" onclick="abrirModalEditar()" class="fp-chip mint fp-chip-btn">
+                                <svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5l4 4L8 20H4v-4L15.5 4.5Z"/></svg><span>Alterar dados</span>
+                            </button>
+                        </div>
+                        <div class="fp-campo"><span>Nome da planta</span><strong id="detalhe-nome">...</strong></div>
+                        <div class="fp-campo"><span>Tipo / Espécie</span><strong id="detalhe-especie">...</strong></div>
+                        <div class="fp-campo"><span>Onde ela fica</span><strong id="detalhe-local">...</strong></div>
+                        <hr class="fp-div">
+                        <div class="fp-grupo">
+                            <p class="fp-grupo-tit">Medidor de umidade (Sensor)</p>
+                            <div id="detalhe-sensor" class="fp-leitura off">...</div>
+                            <span id="detalhe-sensor-sub" class="fp-nota"></span>
+                        </div>
+                        <div class="fp-grupo">
+                            <p class="fp-grupo-tit">Segurança para animais (Pets)</p>
+                            <span id="detalhe-pet" class="fp-chip">...</span>
+                        </div>
+                    </section>
+
+                    <section class="fp-card fp-avaliar">
+                        <h3>Fazer nova avaliação</h3>
+                        <p>Envie uma foto atual para saber se a planta está saudável.</p>
+                        <button type="button" onclick="prepararCamera('diagnostico')" class="fp-btn fp-btn-pri">
+                            <svg class="icon" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h1.2a2 2 0 0 0 1.66-.9l.7-1.05A2 2 0 0 1 11.22 3h1.56a2 2 0 0 1 1.66.9l.7 1.05A2 2 0 0 0 16.8 6H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Tirar foto agora</span>
+                        </button>
+                        <label class="fp-btn fp-btn-sec">
+                            <svg class="icon" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 9"/></svg><span>Escolher foto da galeria</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="processarUpload(event, 'diagnostico')">
+                        </label>
+                    </section>
+                </div>
+
+                <!-- COLUNA 2: Histórico e análise -->
+                <div class="fp-col-centro">
+                    <section id="card-historico" class="fp-card fp-hist hidden">
+                        <div class="fp-foto" onclick="abrirLightbox()" title="Clique para ver a foto maior">
+                            <img id="hist-img-bg" class="fp-foto-bg" src="" alt="" aria-hidden="true">
+                            <img id="hist-img" class="fp-foto-main opacity-0" src="" alt="Foto da planta" decoding="async">
+                            <span class="fp-chip-foto topo-esq"><svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span id="hist-contador">Avaliação 1 de 1</span></span>
+                            <span class="fp-chip-foto topo-dir"><svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/></svg><span><span id="hist-clima">--</span>°C</span></span>
+                            <span class="fp-chip-foto base-dir"><svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Aumentar foto</span></span>
+                        </div>
+                        <div class="fp-hist-corpo">
+                            <div class="fp-hist-nav">
+                                <button onclick="navegarHistorico(1)" id="btn-antiga" class="fp-nav-btn"><svg class="icon" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span>Anterior</span></button>
+                                <div class="fp-hist-data"><strong>Histórico de fotos</strong><span id="hist-data">00/00/0000</span></div>
+                                <button onclick="navegarHistorico(-1)" id="btn-nova" class="fp-nav-btn"><span>Mais recente</span></button>
+                            </div>
+                            <h3 class="fp-res-tit"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.7 4.2 2.8 6.3 7 7-4.2.7-6.3 2.8-7 7-.7-4.2-2.8-6.3-7-7 4.2-.7 6.3-2.8 7-7Z"/></svg><span>Resultado da análise</span></h3>
+                            <div class="fg-parecer" id="hist-parecer"></div>
+                            <p class="fp-nota">Dica gerada por inteligência artificial com base na foto e nos sensores.</p>
+                        </div>
+                    </section>
+
+                    <section id="estado-vazio" class="fp-card fp-vazio hidden">
+                        <svg class="icon" style="width:40px;height:40px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h1.2a2 2 0 0 0 1.66-.9l.7-1.05A2 2 0 0 1 11.22 3h1.56a2 2 0 0 1 1.66.9l.7 1.05A2 2 0 0 0 16.8 6H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                        <strong>Nenhuma análise feita ainda</strong>
+                        <p>Use os botões ao lado para tirar uma foto ou escolher uma imagem da galeria. Nossa inteligência vai avaliar a saúde da sua planta.</p>
+                    </section>
+                </div>
+
+                <!-- COLUNA 3: Assistente -->
+                <div class="fp-col-chat">
+                    <section class="fp-card fp-chat">
+                        <div class="fp-chat-head">
+                            <div class="fp-chat-id">
+                                <span class="fp-chat-ico"><svg class="icon" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg></span>
+                                <div><h3>Tirar dúvidas</h3><p id="chat-nome-planta">...</p></div>
+                            </div>
+                            <span class="fp-chip verde"><i class="live-dot"></i>Pronto para ajudar</span>
+                        </div>
+                        <div id="chat-mensagens" class="fp-chat-msgs"></div>
+                        <div class="fp-chat-foot">
+                            <p class="fp-sug-tit">Sugestões para começar</p>
+                            <div class="fp-sugs">
+                                <button type="button" onclick="enviarPerguntaRapida('Preciso regar esta planta hoje?')">Preciso regar hoje?</button>
+                                <button type="button" onclick="enviarPerguntaRapida('Ela precisa de sol direto ou sombra?')">Sol ou sombra?</button>
+                                <button type="button" onclick="enviarPerguntaRapida('Quais cuidados principais devo ter?')">Cuidados principais</button>
+                            </div>
+                            <form onsubmit="enviarMensagemChat(event)" class="fp-chat-form">
+                                <input type="text" id="input-chat" autocomplete="off" placeholder="Escreva sua dúvida aqui..." class="fp-input">
+                                <button type="submit" id="btn-enviar-chat" class="fp-btn fp-btn-pri" aria-label="Enviar mensagem">
+                                    <svg class="icon" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span>Enviar</span>
+                                </button>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Lightbox (imagem completa em tela cheia) -->
+        <div id="modal-lightbox" class="hidden fixed inset-0 z-[80] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 fade-in" onclick="fecharLightbox()">
+            <button onclick="fecharLightbox()" class="absolute top-5 right-5 w-11 h-11 bg-white/20 hover:bg-white/30 text-white rounded-full flex items-center justify-center transition" aria-label="Fechar">
+                <svg class="icon" style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+            <img id="lightbox-img" class="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl" src="" alt="Foto ampliada">
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL DE EDIÇÃO DE PLANTA                  -->
+        <!-- ========================================== -->
+        <div id="modal-editar" class="hidden fixed inset-0 z-[70] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+            <div class="bento w-full max-w-sm p-6 rounded-[2.2rem] space-y-4 shadow-2xl relative">
+                <h3 class="text-xl font-extrabold text-center mb-2" style="color: var(--ink);">Editar planta</h3>
+
+                <div>
+                    <label class="block text-[11px] font-semibold ml-1 mb-1" style="color: var(--ink-soft);">Apelido</label>
+                    <input type="text" id="edit-nome" class="w-full p-3 border rounded-2xl focus:outline-none" style="background: var(--mineral); border-color: var(--stone-line);">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold ml-1 mb-1" style="color: var(--ink-soft);">Espécie</label>
+                    <input type="text" id="edit-especie" class="w-full p-3 border rounded-2xl focus:outline-none" style="background: var(--mineral); border-color: var(--stone-line);">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold ml-1 mb-1" style="color: var(--ink-soft);">Localização</label>
+                    <input type="text" id="edit-local" class="w-full p-3 border rounded-2xl focus:outline-none" style="background: var(--mineral); border-color: var(--stone-line);">
+                </div>
+
+                <div class="rounded-[1.5rem] p-4 border" style="background: var(--mineral); border-color: var(--stone-line);">
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-[13px] font-bold" style="color: var(--ink);">Conectar sensor IoT</span>
+                        <span class="relative inline-flex items-center">
+                            <input type="checkbox" id="edit-sensor" onchange="toggleEditMac()" class="peer sr-only">
+                            <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+                        </span>
+                    </label>
+                    <div id="edit-area-mac" class="hidden mt-3 pt-3 border-t" style="border-color: var(--stone-line);">
+                        <label class="block text-[11px] font-semibold mb-1" style="color: var(--ink-soft);">MAC Address do sensor</label>
+                        <input type="text" id="edit-mac" placeholder="00:00:00:00:00:00" class="w-full p-3 border rounded-2xl uppercase text-sm tracking-wide focus:outline-none" style="background: #FBFAF6; border-color: var(--stone-line);">
+                    </div>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button onclick="fecharModalEditar()" class="flex-1 py-3.5 rounded-[1.5rem] font-bold border active:scale-95 transition" style="background: var(--mineral); border-color: var(--stone-line); color: var(--ink-soft);">Cancelar</button>
+                    <button onclick="salvarEdicaoPlanta()" id="btn-salvar-edicao" class="flex-1 py-3.5 rounded-[1.5rem] font-bold text-white shadow-md active:scale-95 transition" style="background: var(--ink);">Salvar</button>
+                </div>
+                <button onclick="excluirPlanta()" id="btn-excluir-planta" class="w-full mt-3 py-3 rounded-[1.5rem] font-bold text-sm active:scale-95 transition" style="color: var(--terracotta-deep); background: var(--terracotta-soft);">
+                    Excluir Planta
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TELA 4: MEU PERFIL                         -->
+        <!-- ========================================== -->
+        <div id="tela-perfil" class="tela max-w-[760px] mx-auto space-y-4">
+            <header class="fg-header"><div class="titulo"><div><small>Sua conta</small><h2>Meu perfil</h2></div></div></header>
+            <div class="fg-perfil"><div class="fg-perfil-avatar" id="perfil-avatar">·</div><div><h3 id="perfil-nome-card">...</h3><p id="perfil-email-card"></p></div></div>
+            
+            <!-- Cartão de Informações Pessoais -->
+            <div class="bento p-6 rounded-[2.2rem] space-y-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: var(--chlorophyll-soft); color: var(--chlorophyll-deep);">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm" style="color: var(--ink);">Dados da Conta</h3>
+                        <p class="text-[10px] font-semibold" style="color: var(--ink-soft);">Altere como o sistema o reconhece.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold ml-1 mb-1" style="color: var(--ink-soft);">Username</label>
+                    <input type="text" id="perfil-username" class="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2" style="background: var(--mineral); border-color: var(--stone-line); --tw-ring-color: var(--chlorophyll);">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold ml-1 mb-1" style="color: var(--ink-soft);">E-mail</label>
+                    <input type="email" id="perfil-email" class="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2" style="background: var(--mineral); border-color: var(--stone-line); --tw-ring-color: var(--chlorophyll);">
+                </div>
+                
+                <button onclick="salvarPerfil()" id="btn-salvar-perfil" class="w-full py-3.5 rounded-[1.5rem] font-bold text-white shadow-md active:scale-95 transition" style="background: var(--ink);">
+                    Salvar Alterações
+                </button>
+            </div>
+
+            <!-- Cartão de Segurança (Senha) -->
+            <div class="bento p-6 rounded-[2.2rem] space-y-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-12 h-12 rounded-full flex items-center justify-center bg-slate-100 text-slate-600">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm" style="color: var(--ink);">Segurança</h3>
+                        <p class="text-[10px] font-semibold" style="color: var(--ink-soft);">Proteja a sua conta.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold ml-1 mb-1" style="color: var(--ink-soft);">Senha Atual</label>
+                    <input type="password" id="perfil-senha-atual" class="w-full p-3 border rounded-2xl focus:outline-none" style="background: var(--mineral); border-color: var(--stone-line);">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold ml-1 mb-1" style="color: var(--ink-soft);">Nova Senha</label>
+                    <input type="password" id="perfil-nova-senha" class="w-full p-3 border rounded-2xl focus:outline-none" style="background: var(--mineral); border-color: var(--stone-line);">
+                    <p class="text-[10px] text-slate-500 mt-1 ml-1">Mín. 8 caracteres, com letras, números e símbolo especial.</p>
+                </div>
+
+                <button onclick="atualizarSenha()" id="btn-atualizar-senha" class="w-full py-3.5 rounded-[1.5rem] font-bold border active:scale-95 transition" style="background: transparent; border-color: var(--stone-line); color: var(--ink);">
+                    Alterar Senha
+                </button>
+            </div>
+
+            <button class="fg-sair" onclick="fazerLogout()"><span><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></svg></span>Sair da conta</button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL DE LOGOUT                            -->
+        <!-- ========================================== -->
+        <div id="modal-logout" class="hidden fixed inset-0 z-[70] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+            <div class="bento w-full max-w-xs p-6 rounded-[2.2rem] space-y-3 shadow-2xl relative text-center">
+                <div class="w-14 h-14 mx-auto rounded-full flex items-center justify-center mb-3" style="background: var(--terracotta-soft); color: var(--terracotta-deep);">
+                    <svg class="icon" style="width:1.8em;height:1.8em;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </div>
+                
+                <h3 class="text-xl font-extrabold" style="color: var(--ink);">Sair do SintesIA?</h3>
+                <p class="text-xs pb-3" style="color: var(--ink-soft);">Terá de inserir a sua senha novamente para voltar a monitorizar as suas plantas.</p>
+                
+                <div class="flex gap-2">
+                    <button onclick="fecharModalLogout()" class="flex-1 py-3.5 rounded-[1.5rem] font-bold border active:scale-95 transition" style="background: var(--mineral); border-color: var(--stone-line); color: var(--ink-soft);">Cancelar</button>
+                    <button onclick="confirmarLogout()" class="flex-1 py-3.5 rounded-[1.5rem] font-bold text-white shadow-md active:scale-95 transition" style="background: var(--terracotta-deep);">Sair</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MENU INFERIOR                              -->
+    <!-- ========================================== -->
+    <nav id="nav-mobile" class="fg-mobile-nav" aria-label="Navegação principal">
+        <button id="nav-dashboard" data-nav="dashboard" class="active" onclick="abrirTela('dashboard')"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M10 20v-6h4v6"/></svg><span>Início</span></button>
+        <button id="nav-cadastro" data-nav="cadastro" class="fg-fab" onclick="abrirTela('cadastro')" aria-label="Nova planta"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="nav-perfil" data-nav="perfil" onclick="abrirTela('perfil')"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Perfil</span></button>
+    </nav>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

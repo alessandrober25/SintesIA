@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+python-multipart
+requests
+google-genai
+Pillow
+groq
+bcrypt
+PyJWT
+python-dotenv

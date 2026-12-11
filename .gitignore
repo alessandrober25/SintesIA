@@ -1,0 +1,27 @@
+# Ambientes e credenciais
+.env
+.env.*
+*.pdf
+
+# Backups locais
+bkp/
+*_bpk.*
+*_bkp.*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# IDEs e Sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.zip
