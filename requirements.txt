@@ -10,3 +10,4 @@ groq
 bcrypt
 PyJWT
 python-dotenv
+psycopg[binary]
