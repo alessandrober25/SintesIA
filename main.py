@@ -2,6 +2,7 @@ import base64
 import os
 import re
 import smtplib
+import time
 import traceback
 from datetime import datetime, timedelta
 from email.mime.multipart import MIMEMultipart
@@ -316,16 +317,74 @@ def executar_ia(
         raise HTTPException(status_code=500, detail="Falha ao conectar aos serviços de IA.")
 
 
+_CACHE_CLIMA: dict[tuple[float, float], tuple[float, float]] = {}
+_TTL_CACHE_CLIMA = 900  # 15 minutos
+
+
 def _obter_temperatura(lat: float, lon: float) -> float:
+    chave = (round(float(lat), 3), round(float(lon), 3))
+    agora = time.time()
+
+    # Retorna do cache se consultado nos ultimos 15 minutos
+    if chave in _CACHE_CLIMA:
+        ts_salvo, temp_salva = _CACHE_CLIMA[chave]
+        if agora - ts_salvo < _TTL_CACHE_CLIMA:
+            return temp_salva
+
+    headers = {"User-Agent": "SintesIA/1.0 (https://vpro-botanico.onrender.com)"}
+
+    # 1. Tentativa principal: Open-Meteo
     try:
         resp = requests.get(
             "https://api.open-meteo.com/v1/forecast",
             params={"latitude": lat, "longitude": lon, "current_weather": "true"},
+            headers=headers,
             timeout=5,
         )
-        return resp.json().get("current_weather", {}).get("temperature", 25.0)
-    except Exception:
-        return 25.0
+        resp.raise_for_status()
+        dados = resp.json()
+        if "current_weather" in dados and "temperature" in dados["current_weather"]:
+            temp = float(dados["current_weather"]["temperature"])
+            _CACHE_CLIMA[chave] = (agora, temp)
+            return temp
+    except Exception as e:
+        print(f"[Clima] Open-Meteo indisponivel: {e}")
+
+    # 2. Backup 1: Instituto Meteorologico da Noruega (estavel em datacenters)
+    try:
+        resp = requests.get(
+            "https://api.met.no/weatherapi/locationforecast/2.0/compact",
+            params={"lat": round(float(lat), 4), "lon": round(float(lon), 4)},
+            headers=headers,
+            timeout=6,
+        )
+        resp.raise_for_status()
+        dados = resp.json()
+        temp = float(
+            dados["properties"]["timeseries"][0]["data"]["instant"]["details"]["air_temperature"]
+        )
+        _CACHE_CLIMA[chave] = (agora, temp)
+        return temp
+    except Exception as e:
+        print(f"[Clima] met.no indisponivel: {e}")
+
+    # 3. Backup 2: wttr.in
+    try:
+        resp = requests.get(
+            f"https://wttr.in/{lat},{lon}",
+            params={"format": "j1"},
+            headers=headers,
+            timeout=6,
+        )
+        resp.raise_for_status()
+        dados = resp.json()
+        temp = float(dados["current_condition"][0]["temp_C"])
+        _CACHE_CLIMA[chave] = (agora, temp)
+        return temp
+    except Exception as e:
+        print(f"[Clima] wttr.in indisponivel: {e}")
+
+    return 25.0
 
 def consultar_rag_neon(db: Session, especie: str, consulta_extra: str = "") -> dict:
     """
