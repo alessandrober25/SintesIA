@@ -182,7 +182,9 @@ Distribuído sob a licença MIT. Consulte o arquivo `LICENSE` para mais informa�
 ## Contato
 
 Alessandro Rodrigues dos Santos — @alessandrober25
+
 Ana Júlia P. Juncioni
+
 Matheus Alves da Silva
 
 Link do Projeto: <https://github.com/alessandrober25/SintesIA>
